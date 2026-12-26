@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.0",
+  "source": "local-snapshot",
+  "capturedAt": "2026-12-26T04:50:00+00:00",
+  "defaultOutputDeviceId": "device-headphones",
+  "devices": [
+    {
+      "id": "device-headphones",
+      "name": "Tesselware Studio Headphones",
+      "kind": "playback",
+      "isDefault": true,
+      "isConnected": true,
+      "volumePercent": 68,
+      "isMuted": false
+    },
+    {
+      "id": "device-speakers",
+      "name": "Desktop Speakers",
+      "kind": "playback",
+      "isDefault": false,
+      "isConnected": true,
+      "volumePercent": 42,
+      "isMuted": false
+    },
+    {
+      "id": "device-mic",
+      "name": "USB Desk Microphone",
+      "kind": "capture",
+      "isDefault": false,
+      "isConnected": true,
+      "volumePercent": 74,
+      "isMuted": false
+    }
+  ],
+  "sessions": [
+    {
+      "id": "session-music",
+      "appName": "Fjord Music",
+      "processName": "fjord.exe",
+      "deviceId": "device-headphones",
+      "volumePercent": 56,
+      "isMuted": false,
+      "isActive": true,
+      "activityLabel": "Воспроизводит аудио"
+    },
+    {
+      "id": "session-browser",
+      "appName": "Northstar Browser",
+      "processName": "northstar.exe",
+      "deviceId": "device-headphones",
+      "volumePercent": 32,
+      "isMuted": false,
+      "isActive": true,
+      "activityLabel": "Воспроизводит аудио"
+    },
+    {
+      "id": "session-editor",
+      "appName": "Canvas Editor",
+      "processName": "canvas-editor.exe",
+      "deviceId": "device-headphones",
+      "volumePercent": 18,
+      "isMuted": true,
+      "isActive": false,
+      "activityLabel": "Неактивно"
+    },
+    {
+      "id": "session-call",
+      "appName": "Orbit Meet",
+      "processName": "orbit-meet.exe",
+      "deviceId": "device-headphones",
+      "volumePercent": 64,
+      "isMuted": false,
+      "isActive": true,
+      "activityLabel": "Микрофон используется"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "profile-focus",
+      "name": "Фокус",
+      "description": "Музыка тише, уведомления приглушены",
+      "accent": "teal",
+      "targetDeviceId": "device-headphones",
+      "ruleCount": 3
+    },
+    {
+      "id": "profile-meeting",
+      "name": "Встреча",
+      "description": "Голосовой канал и микрофон готовы",
+      "accent": "violet",
+      "targetDeviceId": "device-headphones",
+      "ruleCount": 2
+    },
+    {
+      "id": "profile-evening",
+      "name": "Вечер",
+      "description": "Тихий профиль для позднего времени",
+      "accent": "amber",
+      "targetDeviceId": "device-speakers",
+      "ruleCount": 4
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+artifacts/
+release/publish/
+release/staging-*/
+release/installer/*.exe
+release/*.zip
+
+release/**/*.zip
+release/**/*.exe
+artifacts/**/*.zip
+artifacts/**/*.exe
+
