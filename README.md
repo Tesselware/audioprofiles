@@ -1,4 +1,6 @@
 # Tesselware AudioProfiles
+[Product page](https://tesselware.github.io/site/apps/audioprofiles/) · [Latest release](https://github.com/Tesselware/audioprofiles/releases/latest) · [Actions](https://github.com/Tesselware/audioprofiles/actions)
+
 
 Премиальный Windows 11 менеджер громкости и аудиопрофилей от Tesselware Labs.
 
@@ -66,3 +68,4 @@ Portable ZIP появляется в `release/Tesselware.AudioProfiles-0.1.0-win
 ## Ограничения
 
 MVP не меняет громкость, не переключает устройства, не создаёт системный tray host и не использует elevation. Все эти возможности требуют отдельной проверки Core Audio adapter и security review.
+
