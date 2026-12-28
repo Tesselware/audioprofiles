@@ -1,0 +1,21 @@
+{
+  "product": "09-audioprofiles",
+  "version": "0.2.0",
+  "platform": "win-x64",
+  "artifacts": [
+    {
+      "kind": "portable-zip",
+      "path": "release\\Tesselware.AudioProfiles-0.2.0-win-x64.zip",
+      "sha256": "26F5CD281E3FA482545834C7FF5A62BDFB9901DC7885F07F54CD502CA4B977FD",
+      "bytes": 72465314
+    },
+    {
+      "kind": "installer-exe",
+      "path": "release\\installer\\Tesselware.AudioProfiles-0.2.0-setup.exe",
+      "sha256": "F7A8C9A7241BEA5B4D7ED2999B9107F695AF8D4E968A239A45ABD421744DDD89",
+      "bytes": 47861689
+    }
+  ],
+  "generatedAt": "2026-12-28T08:08:47.7548666Z",
+  "brand": "Tesselware Labs"
+}
