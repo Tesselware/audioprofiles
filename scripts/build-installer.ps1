@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param(
+    [string]$Version = "0.2.0",
     [string]$Runtime = 'win-x64',
     [switch]$SkipPackage
 )
@@ -46,9 +47,9 @@ if ($compilerCandidates.Count -eq 0) {
 
     $sevenZip = $sevenZipCandidates | Select-Object -First 1
     $sfxModule = $sfxCandidates | Select-Object -First 1
-    $payloadPath = Join-Path $installerRoot 'Tesselware.AudioProfiles-0.1.0-payload.7z'
-    $configPath = Join-Path $installerRoot 'Tesselware.AudioProfiles-0.1.0-sfx-config.txt'
-    $setupPath = Join-Path $installerRoot 'Tesselware.AudioProfiles-0.1.0-setup.exe'
+    $payloadPath = Join-Path $installerRoot 'Tesselware.AudioProfiles-$Version-payload.7z'
+    $configPath = Join-Path $installerRoot 'Tesselware.AudioProfiles-$Version-sfx-config.txt'
+    $setupPath = Join-Path $installerRoot 'Tesselware.AudioProfiles-$Version-setup.exe'
 
     if (Test-Path -LiteralPath $payloadPath) { Remove-Item -LiteralPath $payloadPath -Force }
     if (Test-Path -LiteralPath $configPath) { Remove-Item -LiteralPath $configPath -Force }
@@ -61,7 +62,7 @@ if ($compilerCandidates.Count -eq 0) {
 
     @'
 ;!@Install@!UTF-8!
-Title="Tesselware AudioProfiles 0.1.0"
+Title="Tesselware AudioProfiles $Version"
 InstallPath="%LOCALAPPDATA%\Programs\Tesselware AudioProfiles"
 GUIMode="1"
 ;!@InstallEnd@!
@@ -83,9 +84,10 @@ GUIMode="1"
 }
 
 $compiler = $compilerCandidates | Select-Object -First 1
-& $compiler "/DAppVersion=0.1.0" "/DSourceDir=$publishRoot" "/DOutputDir=$installerRoot" $issPath
+& $compiler "/DAppVersion=$Version" "/DSourceDir=$publishRoot" "/DOutputDir=$installerRoot" $issPath
 if ($LASTEXITCODE -ne 0) {
     throw "Inno Setup failed with exit code $LASTEXITCODE"
 }
 
 Write-Host "Installer output: $installerRoot"
+

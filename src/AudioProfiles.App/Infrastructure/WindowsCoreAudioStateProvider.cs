@@ -45,10 +45,12 @@ public sealed class WindowsCoreAudioStateProvider : IReadOnlyAudioStateProvider
                     var appName = string.IsNullOrWhiteSpace(processName) ? "Системная сессия" : processName;
                     sessions.Add(new AudioSessionSnapshot
                     {
-                        Id = $"{device.ID}:{index}",
+                        Id = $"{device.ID}:{index}:{session.GetProcessID}",
                         AppName = appName,
                         ProcessName = processName,
                         DeviceId = device.ID,
+                        ProcessId = (int)session.GetProcessID,
+                        SessionIndex = index,
                         VolumePercent = (int)Math.Round(session.SimpleAudioVolume.Volume * 100),
                         IsMuted = session.SimpleAudioVolume.Mute,
                         IsActive = isActive,

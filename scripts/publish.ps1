@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param(
+    [string]$Version = "0.2.0",
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Release',
     [string]$Runtime = 'win-x64',
@@ -37,16 +38,17 @@ $publishArguments = @(
     '--self-contained', $selfContainedValue,
     '--output', $outputRoot,
     '-p:PublishTrimmed=false',
-    '-p:Version=0.1.0',
-    '-p:AssemblyVersion=0.1.0.0',
-    '-p:FileVersion=0.1.0.0',
+    '-p:Version=$Version',
+    '-p:AssemblyVersion=$Version.0',
+    '-p:FileVersion=$Version.0',
     '--nologo'
 )
 
-Write-Host "Publishing Tesselware AudioProfiles 0.1.0 for $Runtime"
+Write-Host "Publishing Tesselware AudioProfiles $Version for $Runtime"
 & dotnet @publishArguments
 if ($LASTEXITCODE -ne 0) {
     throw "dotnet publish failed with exit code $LASTEXITCODE"
 }
 
 Write-Host "Publish output: $outputRoot"
+

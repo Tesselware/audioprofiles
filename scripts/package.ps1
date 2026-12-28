@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param(
+    [string]$Version = "0.2.0",
     [string]$Runtime = 'win-x64',
     [switch]$FrameworkDependent
 )
@@ -11,7 +12,7 @@ $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $scriptRoot '..'))
 $publishScript = Join-Path $scriptRoot 'publish.ps1'
 $publishRoot = [System.IO.Path]::GetFullPath((Join-Path $repoRoot "release\publish\$Runtime"))
 $releaseRoot = [System.IO.Path]::GetFullPath((Join-Path $repoRoot 'release'))
-$zipPath = Join-Path $releaseRoot "Tesselware.AudioProfiles-0.1.0-$Runtime.zip"
+$zipPath = Join-Path $releaseRoot "Tesselware.AudioProfiles-$Version-$Runtime.zip"
 
 if (-not $publishScript.StartsWith($repoRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
     throw "Publish script is outside the project folder. Packaging stopped."
@@ -33,7 +34,7 @@ if (-not (Test-Path -LiteralPath $publishRoot)) {
 
 New-Item -ItemType Directory -Force -Path $releaseRoot | Out-Null
 @"
-Tesselware AudioProfiles 0.1.0
+Tesselware AudioProfiles $Version
 Portable build for Windows 11, $Runtime
 
 Run Tesselware.AudioProfiles.exe.
@@ -51,3 +52,4 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
     $false)
 
 Write-Host "Portable ZIP: $zipPath"
+
