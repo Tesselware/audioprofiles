@@ -1,72 +1,71 @@
 # Tesselware AudioProfiles
-[Product page](https://tesselware.github.io/site/apps/audioprofiles/) · [Latest release](https://github.com/Tesselware/audioprofiles/releases/latest) · [Actions](https://github.com/Tesselware/audioprofiles/actions)
+[Product page](https://tesselware.github.io/site/apps/audioprofiles/) · [Latest release](https://github.com/Tesselware/audioprofiles/releases/latest)
 
+Tesselware AudioProfiles 0.2.0 is a Windows 11 Fluent desktop volume manager built around Windows Core Audio.
 
-Премиальный Windows 11 менеджер громкости и аудиопрофилей от Tesselware Labs.
+## Release 0.2.0
 
-Релиз: `0.1.0`
+- Reads live playback devices and shared audio sessions through NAudio WASAPI adapters.
+- Changes endpoint volume and mute without elevation.
+- Changes per-application session volume and mute.
+- Stores profile definitions, history and preferences under `%LocalAppData%\\Tesselware\\AudioProfiles`.
+- Applies profiles with preview, confirmation, history and undo.
+- Provides a tray menu and global hotkeys for volume and mute.
+- Keeps launch-at-login disabled until a separate system startup review.
 
-Текущий релиз читает живое состояние Windows Core Audio и позволяет менять громкость основного устройства и mute без elevation. Профили и маршрутизация по приложениям остаются отдельным следующим шагом.
+## Requirements
 
-## Требования
+- Windows 11 22H2 or newer, x64
+- .NET 8 Windows Desktop Runtime for framework-dependent builds
+- Self-contained portable ZIP includes the runtime
 
-- Windows 11 22H2 или новее, x64
-- .NET SDK 8.0 или новее
+The app uses WPF on .NET 8. WinUI 3 was not selected because the Windows App SDK workload is unavailable in the current build environment.
 
-Текущая среда использует WPF на .NET 8. WinUI 3 не выбран для MVP, потому что Windows App SDK workload отсутствует. Такой fallback сохраняет нативный desktop UI и не добавляет внешних runtime-зависимостей.
-
-## Запуск
-
-Из корня проекта:
-
-```powershell
-dotnet restore .\AudioProfiles.slnx
-dotnet build .\AudioProfiles.slnx -c Debug
-dotnet run --project .\src\AudioProfiles.App\AudioProfiles.App.csproj -c Debug --no-restore
-```
-
-## Проверки
+## Run from source
 
 ```powershell
-dotnet test .\AudioProfiles.slnx -c Release
+dotnet restore .\\AudioProfiles.slnx
+dotnet build .\\AudioProfiles.slnx -c Debug
+dotnet run --project .\\src\\AudioProfiles.App\\AudioProfiles.App.csproj -c Debug --no-restore
 ```
 
-Тесты проверяют чтение валидного JSON, ошибки повреждённого снимка, обновление ViewModel, навигацию и переключение темы.
-
-## Portable ZIP и installer
+## Test and layout checks
 
 ```powershell
-pwsh -File .\scripts\package.ps1
-pwsh -File .\scripts\build-installer.ps1
+dotnet test .\\AudioProfiles.slnx -c Release
+pwsh -STA -File .\\scripts\\layout-smoke.ps1 -Configuration Release
 ```
 
-Portable ZIP появляется в `release/Tesselware.AudioProfiles-0.1.0-win-x64.zip`. Установщик собирается через Inno Setup 6, если `ISCC.exe` установлен. Без Inno Setup сохраняются ZIP и исходник `installer/Tesselware.AudioProfiles.iss`.
+The test suite covers persistence seams, malformed data, navigation, write-flow, profile application and undo. Layout smoke checks logical 100%, 125% and 200% window sizes.
 
-В текущей среде Inno Setup отсутствует, поэтому `scripts/build-installer.ps1` использует 7-Zip SFX и создаёт `release/installer/Tesselware.AudioProfiles-0.1.0-setup.exe`.
+## Portable ZIP and installer
 
-## Структура
+```powershell
+pwsh -File .\\scripts\\package.ps1
+pwsh -File .\\scripts\\build-installer.ps1
+```
 
-- `src/AudioProfiles.App` приложение WPF
+Artifacts are written to `release/Tesselware.AudioProfiles-0.2.0-win-x64.zip` and `release/installer/Tesselware.AudioProfiles-0.2.0-setup.exe`. Inno Setup is preferred. The current environment uses the 7-Zip SFX fallback.
+
+## Structure
+
+- `src/AudioProfiles.App` WPF application
 - `tests/AudioProfiles.Tests` xUnit tests
-- `scripts/publish.ps1` Release publish для win-x64
+- `scripts/publish.ps1` Release publish for win-x64
 - `scripts/package.ps1` self-contained portable ZIP
-- `scripts/build-installer.ps1` Inno Setup wrapper
-- `scripts/layout-smoke.ps1` layout checks for 100%, 125% and 200% logical sizes
-- `installer/Tesselware.AudioProfiles.iss` reproducible installer source
-- `LICENSE` MIT License
-- `PRIVACY.md` privacy note
-- `data/audio-state.json` локальный seed
-- `docs/architecture.md` техническая архитектура
-- `docs/ux-ui.md` UI/UX и accessibility
-- `docs/threat-model.md` threat model и MVP boundaries
-- `ROADMAP.md` план следующих этапов
+- `scripts/build-installer.ps1` installer builder
+- `scripts/layout-smoke.ps1` logical DPI layout checks
+- `installer/Tesselware.AudioProfiles.iss` Inno Setup source
+- `data/audio-state.json` test fixture
+- `docs/architecture.md` current architecture
+- `docs/ux-ui.md` UI and accessibility plan
+- `docs/threat-model.md` threat model and write boundaries
+- `docs/visual-qa.md` visual QA record
+- `RELEASE_NOTES.md` release notes
 
-## Изменить локальный snapshot
+## Safety boundaries
 
-Файл `data/audio-state.json` копируется в output при сборке. Некорректный JSON или отсутствие устройств намеренно показываются в интерфейсе как ошибка. Это помогает проверить failure state без изменения системного аудио.
+Write actions are local and visible. Profile apply shows a preview, asks for confirmation by default, records changes and supports undo. Core Audio uses shared-mode session APIs. Exclusive-mode streams may not accept per-session changes. The app does not switch the default device or enable launch-at-login in this release.
 
-## Ограничения
-
-MVP не меняет громкость, не переключает устройства, не создаёт системный tray host и не использует elevation. Все эти возможности требуют отдельной проверки Core Audio adapter и security review.
-
+The privacy policy is in [PRIVACY.md](PRIVACY.md). The project is MIT licensed.
 
