@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.Json;
 using Tesselware.AudioProfiles.Domain;
 
@@ -21,9 +22,40 @@ public interface IUserPreferencesStore
     Task SaveAsync(UserPreferences preferences, CancellationToken cancellationToken = default);
 }
 
+public sealed class ProfileTransferService
+{
+    private const long MaxImportBytes = 2 * 1024 * 1024;
+
+    public async Task ExportAsync(IReadOnlyList<AudioProfileDefinition> profiles, string path, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("Путь экспорта не указан.", nameof(path));
+        await using var stream = File.Create(path);
+        await JsonSerializer.SerializeAsync(stream, profiles, LocalJsonStoreBase.SerializerOptions, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<AudioProfileDefinition>> ImportAsync(string path, CancellationToken cancellationToken = default)
+    {
+        var info = new FileInfo(path);
+        if (!info.Exists) throw new AudioDataException("Файл импорта не найден.");
+        if (info.Length > MaxImportBytes) throw new AudioDataException("Файл импорта слишком большой.");
+        try
+        {
+            await using var stream = File.OpenRead(path);
+            var profiles = await JsonSerializer.DeserializeAsync<List<AudioProfileDefinition>>(stream, LocalJsonStoreBase.SerializerOptions, cancellationToken).ConfigureAwait(false);
+            if (profiles is null || profiles.Count == 0) throw new AudioDataException("Файл импорта не содержит профилей.");
+            if (profiles.Any(profile => string.IsNullOrWhiteSpace(profile.Id) || string.IsNullOrWhiteSpace(profile.Name))) throw new AudioDataException("Файл импорта содержит профиль без имени или идентификатора.");
+            return profiles;
+        }
+        catch (JsonException exception)
+        {
+            throw new AudioDataException("Файл импорта имеет неверный JSON.", exception);
+        }
+    }
+}
+
 public abstract class LocalJsonStoreBase
 {
-    protected static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web)
+    internal static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
         PropertyNameCaseInsensitive = true
@@ -67,6 +99,10 @@ public abstract class LocalJsonStoreBase
                 await JsonSerializer.SerializeAsync(stream, value, SerializerOptions, cancellationToken).ConfigureAwait(false);
             }
 
+            if (File.Exists(path))
+            {
+                File.Copy(path, $"{path}.bak", true);
+            }
             File.Move(temporaryPath, path, true);
         }
         finally
@@ -159,8 +195,10 @@ public sealed class JsonHistoryStore : LocalJsonStoreBase, IHistoryStore
     private readonly string _path = Path.Combine(DataRoot, "history.json");
 
     public async Task<IReadOnlyList<HistoryEntry>> LoadAsync(CancellationToken cancellationToken = default)
-        => await ReadAsync<List<HistoryEntry>>(_path, cancellationToken).ConfigureAwait(false)
-            ?? Array.Empty<HistoryEntry>();
+    {
+        var entries = await ReadAsync<List<HistoryEntry>>(_path, cancellationToken).ConfigureAwait(false);
+        return entries ?? new List<HistoryEntry>();
+    }
 
     public async Task AppendAsync(HistoryEntry entry, CancellationToken cancellationToken = default)
     {
@@ -184,4 +222,40 @@ public sealed class JsonUserPreferencesStore : LocalJsonStoreBase, IUserPreferen
 
     public Task SaveAsync(UserPreferences preferences, CancellationToken cancellationToken = default)
         => WriteAtomicAsync(_path, preferences, cancellationToken);
+}
+
+public sealed class InMemoryProfileStore : IProfileStore
+{
+    private readonly List<AudioProfileDefinition> _profiles = new();
+    public Task<IReadOnlyList<AudioProfileDefinition>> LoadAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<AudioProfileDefinition>>(_profiles.ToArray());
+    public Task SaveAsync(IReadOnlyList<AudioProfileDefinition> profiles, CancellationToken cancellationToken = default)
+    {
+        _profiles.Clear();
+        _profiles.AddRange(profiles);
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class InMemoryHistoryStore : IHistoryStore
+{
+    private readonly List<HistoryEntry> _entries = new();
+    public Task<IReadOnlyList<HistoryEntry>> LoadAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<HistoryEntry>>(_entries.ToArray());
+    public Task AppendAsync(HistoryEntry entry, CancellationToken cancellationToken = default)
+    {
+        _entries.Insert(0, entry);
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class InMemoryUserPreferencesStore : IUserPreferencesStore
+{
+    private UserPreferences _preferences = new();
+    public Task<UserPreferences> LoadAsync(CancellationToken cancellationToken = default) => Task.FromResult(_preferences);
+    public Task SaveAsync(UserPreferences preferences, CancellationToken cancellationToken = default)
+    {
+        _preferences = preferences;
+        return Task.CompletedTask;
+    }
 }

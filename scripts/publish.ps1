@@ -38,9 +38,9 @@ $publishArguments = @(
     '--self-contained', $selfContainedValue,
     '--output', $outputRoot,
     '-p:PublishTrimmed=false',
-    '-p:Version=$Version',
-    '-p:AssemblyVersion=$Version.0',
-    '-p:FileVersion=$Version.0',
+    "-p:Version=$Version",
+    "-p:AssemblyVersion=$Version.0",
+    "-p:FileVersion=$Version.0",
     '--nologo'
 )
 

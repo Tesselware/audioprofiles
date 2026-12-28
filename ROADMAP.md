@@ -1,43 +1,34 @@
 # Roadmap
 
-## 0.1 Read-only MVP
+## 0.2.0 current release
 
-- WPF shell и Fluent-подобная тема
-- русская навигация
-- светлая и тёмная тема
-- local JSON provider
-- loading и error states
-- smoke checks
-- документация архитектуры и угроз
+- Live Windows Core Audio device and session reads
+- Endpoint volume and mute writes
+- Per-session volume and mute writes
+- Persistent profiles and rule matching
+- Profile preview, confirmation, history and undo
+- Preferences persistence
+- Tray host and global hotkeys
+- Release packaging and installer fallback
 
-## 0.2 Core Audio read path
+## 0.3.0 hardening
 
-- `IMMDeviceEnumerator` и endpoint enumeration
-- чтение master volume и mute
-- чтение shared-mode audio sessions
-- обработка device invalidation
-- fake adapter и integration harness
+- Event-driven device and session notifications
+- AppUserModelId matching
+- Profile editor dialog and import/export
+- High contrast and Narrator audit
+- Crash-safe migration backups
 
-## 0.3 Profiles
+## 0.4.0 routing
 
-- локальное хранилище `%LocalAppData%`
-- создание, редактирование и дублирование профиля
-- правила по AppUserModelId и process name
-- отчёт о применимости правила
-- import/export с schema validation
+- Read-only default-device chooser
+- Explicit device routing preview
+- Capture endpoint support
+- More granular profile conditions
 
-## 0.4 System integration
+## 0.5.0 distribution
 
-- tray host
-- startup option
-- global hotkeys
-- device switch read path
-- keyboard and Narrator audit
-
-## 0.5 Release hardening
-
-- MSIX packaging
-- code signing pipeline
-- crash-safe migration
-- performance test на большом числе сессий
-- light, dark и high contrast visual QA
+- MSIX package
+- signed release pipeline
+- update channel
+- localized English resources

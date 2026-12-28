@@ -28,7 +28,7 @@ public sealed class WindowsCoreAudioController : IAudioController
         cancellationToken.ThrowIfCancellationRequested();
         using var enumerator = new MMDeviceEnumerator();
         using var device = enumerator.GetDevice(session.DeviceId);
-        using var sessions = device.AudioSessionManager.Sessions;
+        var sessions = device.AudioSessionManager.Sessions;
         using var audioSession = FindSession(sessions, session);
         audioSession.SimpleAudioVolume.Volume = Math.Clamp(volumePercent, 0, 100) / 100f;
         return Task.CompletedTask;
@@ -39,7 +39,7 @@ public sealed class WindowsCoreAudioController : IAudioController
         cancellationToken.ThrowIfCancellationRequested();
         using var enumerator = new MMDeviceEnumerator();
         using var device = enumerator.GetDevice(session.DeviceId);
-        using var sessions = device.AudioSessionManager.Sessions;
+        var sessions = device.AudioSessionManager.Sessions;
         using var audioSession = FindSession(sessions, session);
         audioSession.SimpleAudioVolume.Mute = muted;
         return Task.CompletedTask;

@@ -1,81 +1,84 @@
-# Архитектура Tesselware AudioProfiles
-
-Статус: MVP 0.1
-
-## Текущая реализация
-
-MVP использует WPF на .NET 8. Такой вариант доступен в текущей среде без Windows App SDK workload и позволяет сохранить нативное desktop-окно, keyboard navigation и два режима темы.
-
-```text
-AudioProfiles.slnx
-  src/AudioProfiles.App
-    Domain/             модели снимка, устройств, сессий и профилей
-    Application/        ViewModel, команды, состояние экранов
-    Infrastructure/     локальный JSON provider и ThemeService
-    Themes/             light и dark ResourceDictionary
-    MainWindow.xaml     Fluent-подобный Windows 11 shell
-  tests/AudioProfiles.Tests
-    Program.cs          smoke и domain checks без внешнего test runner
-  data/audio-state.json seed для локального read-only режима
-```
+# Архитектура Tesselware AudioProfiles 0.2.0
 
 ## Слои
 
-`Domain` содержит простые модели данных без зависимости от WPF. Модели описывают устройства, аудиосессии, профили и настройки пользователя.
-
-`Application` хранит `MainViewModel`, команды навигации и загрузки, преобразование состояния в счётчики и понятные статусы для интерфейса.
-
-`Infrastructure` реализует `IReadOnlyAudioStateProvider` через `LocalSnapshotAudioStateProvider`. Provider читает JSON, проверяет схему и сообщает ошибку, если файл отсутствует или не содержит устройств. `ThemeService` меняет ResourceDictionary приложения.
-
-`App` создаёт зависимости, открывает главное окно и запускает загрузку снимка после показа окна.
-
-## Поток данных MVP
-
 ```text
-data/audio-state.json
-        -> LocalSnapshotAudioStateProvider
-        -> MainViewModel.RefreshAsync
-        -> ObservableCollection<Device, Session, Profile>
-        -> MainWindow.xaml bindings
+WPF shell
+  -> MainViewModel and commands
+  -> application write coordinator
+  -> IAudioController / IAudioStateProvider
+  -> NAudio WASAPI adapters
+  -> Windows Core Audio
+
+MainViewModel
+  -> JsonProfileStore
+  -> JsonHistoryStore
+  -> JsonUserPreferencesStore
+  -> %LocalAppData%\\Tesselware\\AudioProfiles
 ```
 
-Обновление имеет явное loading state. Ошибка provider отображается в баннере и не закрывает окно. Основное устройство выбирается по `defaultOutputDeviceId`, затем по `isDefault`.
+`Domain` содержит устройства, сессии, профили, правила, изменения истории и настройки.
 
-## План Windows Core Audio adapter
+`Application` управляет навигацией, загрузкой, preview, подтверждением, записью истории и undo.
 
-Read-only MVP не обращается к системному микшеру. Для следующего этапа предусмотрена отдельная реализация `IReadOnlyAudioStateProvider` и event bridge.
+`Infrastructure` содержит NAudio state provider, endpoint/session controller, atomic JSON stores, theme service, tray host и global hotkeys.
 
-- `IMMDeviceEnumerator` перечисляет endpoint устройства.
-- `IAudioEndpointVolume` читает master volume и mute для endpoint.
-- `IAudioSessionManager2` получает аудиосессии устройства.
-- `ISimpleAudioVolume` читает master volume и mute отдельной сессии.
-- `IMMNotificationClient` отслеживает подключение и отключение устройств.
-- `IAudioSessionNotification` и `IAudioSessionEvents` отслеживают появление сессий и изменения состояния.
+## Windows Core Audio
 
-COM-вызовы должны находиться в `AudioProfiles.Audio.Windows`, вне ViewModel. Нужен отдельный worker с явным COM apartment, преобразованием HRESULT и корректным освобождением COM-объектов. UI получает immutable snapshot через очередь событий.
+- `MMDeviceEnumerator` перечисляет активные render endpoints.
+- `AudioEndpointVolume` читает и меняет master volume и mute.
+- `AudioSessionManager.Sessions` перечисляет shared-mode sessions.
+- `SimpleAudioVolume` читает и меняет громкость и mute процесса.
+- `ProcessId` и индекс сессии сохраняются в snapshot для write-back.
 
-Ограничения API учитываются в модели. `ISimpleAudioVolume` работает с shared-mode сессиями. Exclusive-mode потоки требуют отдельного поведения endpoint API. Исчезнувшее устройство должно оставаться в профиле с признаком недоступности.
+Устройство и сессия перечитываются перед каждым write. Если сессия исчезла, контроллер возвращает ошибку, а профиль остаётся сохранённым.
 
-## Данные и хранение
+`ISimpleAudioVolume` и NAudio session volume рассчитаны на shared-mode streams. Exclusive-mode streams требуют отдельного поведения endpoint API.
 
-На этапе подключения реальных устройств формат снимка становится внутренним DTO. Пользовательские профили будут храниться отдельно в `%LocalAppData%\\Tesselware\\AudioProfiles` с `schemaVersion`, атомарной записью через временный файл и backup перед миграцией.
+## Persistence
 
-Первая версия не требует учётной записи, сервера или телеметрии. Импорт и экспорт профилей используют JSON с проверкой размера, версии и обязательных полей.
+Хранилище находится в `%LocalAppData%\\Tesselware\\AudioProfiles`.
 
-## Сборка и распространение
+- `profiles.json` профили и правила
+- `history.json` последние 100 операций
+- `preferences.json` тема, tray, hotkeys и подтверждения
 
-Основная ветка сборки рассчитана на MSIX для Windows 11. Для ранних тестов достаточно framework-dependent WPF build и запуск `dotnet run`. Unpackaged publishing может использоваться как ZIP fallback, если package identity пока не нужна.
+Профили можно создавать и редактировать в диалоге, удалять с подтверждением, экспортировать в JSON и импортировать с лимитом размера и проверкой обязательных полей.
+
+JSON пишется во временный файл и заменяется атомарно. Повреждённые файлы поднимают `AudioDataException`, UI показывает error banner.
+
+## Write-flow
+
+1. Пользователь двигает slider, нажимает mute или выбирает профиль.
+2. ViewModel строит `AudioChange` с before/after.
+3. Профиль показывает preview с именами приложений и уровнями.
+4. При включённом подтверждении пользователь подтверждает действие.
+5. Controller вызывает Core Audio.
+6. History store сохраняет операцию.
+7. Refresh перечитывает устройства и сессии.
+8. Undo применяет before values для последней операции.
+
+## Tray и hotkeys
+
+Tray menu открывает приложение, меняет master volume на ±5, переключает mute и закрывает процесс. Горячие клавиши по умолчанию используют `Ctrl+Alt+Up`, `Ctrl+Alt+Down` и `Ctrl+Alt+M`. Они регистрируются только после загрузки preferences и снимаются при закрытии окна.
+
+## Ограничения
+
+- Default device switching не выполняется.
+- Launch-at-login хранится как настройка, но выключен и disabled в UI до отдельного review.
+- Профили применяют правила по process name или app name. AppUserModelId будет добавлен позже.
+- UI обновляет состояние через явный refresh после write. Event-driven Core Audio notifications остаются отдельным hardening шагом.
 
 ## Проверки
 
-- `dotnet build AudioProfiles.slnx -c Debug`
-- `dotnet run --project tests/AudioProfiles.Tests/AudioProfiles.Tests.csproj -c Debug`
-- сценарий повреждённого JSON должен показывать error banner и сохранять окно работоспособным
-- сценарий отсутствующего файла должен показывать понятную локальную ошибку
+```powershell
+dotnet build AudioProfiles.slnx -c Release
+dotnet test AudioProfiles.slnx -c Release
+pwsh -STA -File scripts/layout-smoke.ps1 -Configuration Release
+```
 
-## Ссылки на API
+## API references
 
 - [IAudioSessionManager2](https://learn.microsoft.com/windows/desktop/api/audiopolicy/nn-audiopolicy-iaudiosessionmanager2)
 - [ISimpleAudioVolume](https://learn.microsoft.com/windows/win32/api/audioclient/nn-audioclient-isimpleaudiovolume)
 - [GetSimpleAudioVolume](https://learn.microsoft.com/windows/desktop/api/audiopolicy/nf-audiopolicy-iaudiosessionmanager-getsimpleaudiovolume)
-- [Unpackaged WinUI distribution](https://learn.microsoft.com/windows/apps/package-and-deploy/unpackage-winui-app)

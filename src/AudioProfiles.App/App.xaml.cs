@@ -14,13 +14,26 @@ public partial class App : System.Windows.Application
 
         var provider = new WindowsCoreAudioStateProvider();
         var themeService = new ThemeService();
-        var viewModel = new MainViewModel(provider, themeService, new WindowsCoreAudioController());
+        var viewModel = new MainViewModel(
+            provider,
+            themeService,
+            new WindowsCoreAudioController(),
+            new JsonProfileStore(),
+            new JsonHistoryStore(),
+            new JsonUserPreferencesStore());
 
         _mainWindow = new MainWindow(viewModel)
         {
             DataContext = viewModel
         };
         _mainWindow.Show();
-        _ = viewModel.InitializeAsync();
+        _ = InitializeWindowAsync(viewModel, _mainWindow);
+    }
+
+    private static async Task InitializeWindowAsync(MainViewModel viewModel, MainWindow window)
+    {
+        await viewModel.InitializeAsync().ConfigureAwait(true);
+        window.ConfigureHotkeys();
+        window.ConfigureTray();
     }
 }

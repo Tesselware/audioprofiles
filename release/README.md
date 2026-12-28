@@ -1,4 +1,4 @@
-# Release 0.1.0
+# Release 0.2.0
 
 Этот каталог содержит артефакты локальной сборки Tesselware AudioProfiles.
 
@@ -8,7 +8,7 @@
 pwsh -File .\scripts\package.ps1
 ```
 
-Результат появляется в `release/Tesselware.AudioProfiles-0.1.0-win-x64.zip`. Self-contained build не требует установленного .NET runtime.
+Результат появляется в `release/Tesselware.AudioProfiles-0.2.0-win-x64.zip`. Self-contained build не требует установленного .NET runtime.
 
 ## Installer
 
@@ -20,4 +20,4 @@ pwsh -File .\scripts\build-installer.ps1
 
 ## Содержимое
 
-Артефакт запускает `Tesselware.AudioProfiles.exe` и содержит локальный seed `data/audio-state.json`. Приложение не изменяет системную громкость и не требует elevation.
+Артефакт запускает `Tesselware.AudioProfiles.exe` и содержит локальный runtime. Приложение изменяет громкость только после действия пользователя и не требует elevation.

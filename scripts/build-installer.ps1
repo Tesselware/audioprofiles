@@ -47,9 +47,9 @@ if ($compilerCandidates.Count -eq 0) {
 
     $sevenZip = $sevenZipCandidates | Select-Object -First 1
     $sfxModule = $sfxCandidates | Select-Object -First 1
-    $payloadPath = Join-Path $installerRoot 'Tesselware.AudioProfiles-$Version-payload.7z'
-    $configPath = Join-Path $installerRoot 'Tesselware.AudioProfiles-$Version-sfx-config.txt'
-    $setupPath = Join-Path $installerRoot 'Tesselware.AudioProfiles-$Version-setup.exe'
+    $payloadPath = Join-Path $installerRoot "Tesselware.AudioProfiles-$Version-payload.7z"
+    $configPath = Join-Path $installerRoot "Tesselware.AudioProfiles-$Version-sfx-config.txt"
+    $setupPath = Join-Path $installerRoot "Tesselware.AudioProfiles-$Version-setup.exe"
 
     if (Test-Path -LiteralPath $payloadPath) { Remove-Item -LiteralPath $payloadPath -Force }
     if (Test-Path -LiteralPath $configPath) { Remove-Item -LiteralPath $configPath -Force }
@@ -60,13 +60,13 @@ if ($compilerCandidates.Count -eq 0) {
         throw "7-Zip payload creation failed with exit code $LASTEXITCODE"
     }
 
-    @'
+    @"
 ;!@Install@!UTF-8!
 Title="Tesselware AudioProfiles $Version"
 InstallPath="%LOCALAPPDATA%\Programs\Tesselware AudioProfiles"
 GUIMode="1"
 ;!@InstallEnd@!
-'@ | Set-Content -Encoding UTF8 $configPath
+"@ | Set-Content -Encoding UTF8 $configPath
 
     $sfxBytes = [System.IO.File]::ReadAllBytes($sfxModule)
     $configBytes = [System.Text.Encoding]::UTF8.GetBytes((Get-Content -Raw $configPath))

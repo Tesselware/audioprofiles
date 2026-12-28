@@ -10,6 +10,7 @@ Tesselware AudioProfiles 0.2.0 is a Windows 11 Fluent desktop volume manager bui
 - Changes per-application session volume and mute.
 - Stores profile definitions, history and preferences under `%LocalAppData%\\Tesselware\\AudioProfiles`.
 - Applies profiles with preview, confirmation, history and undo.
+- Creates, edits, deletes, imports and exports profiles from the UI.
 - Provides a tray menu and global hotkeys for volume and mute.
 - Keeps launch-at-login disabled until a separate system startup review.
 
