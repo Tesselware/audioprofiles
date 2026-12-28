@@ -8,16 +8,18 @@ public sealed class MainViewModel : ObservableObject
 {
     private readonly IReadOnlyAudioStateProvider _audioStateProvider;
     private readonly IThemeService _themeService;
+    private readonly IAudioController _audioController;
     private string _currentSection = "overview";
     private bool _isLoading;
     private string? _errorMessage;
     private AudioStateSnapshot? _snapshot;
     private AudioDeviceSnapshot? _defaultDevice;
 
-    public MainViewModel(IReadOnlyAudioStateProvider audioStateProvider, IThemeService themeService)
+    public MainViewModel(IReadOnlyAudioStateProvider audioStateProvider, IThemeService themeService, IAudioController? audioController = null)
     {
         _audioStateProvider = audioStateProvider ?? throw new ArgumentNullException(nameof(audioStateProvider));
         _themeService = themeService ?? throw new ArgumentNullException(nameof(themeService));
+        _audioController = audioController ?? new WindowsCoreAudioController();
 
         Devices = new ObservableCollection<AudioDeviceSnapshot>();
         Sessions = new ObservableCollection<AudioSessionSnapshot>();
@@ -103,6 +105,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
+    public string? ErrorMessageForUi { set => ErrorMessage = value; }
 
     public AudioDeviceSnapshot? DefaultDevice
     {
@@ -189,6 +192,18 @@ public sealed class MainViewModel : ObservableObject
         {
             IsLoading = false;
         }
+    }
+
+    public async Task SetDefaultVolumeAsync(int volumePercent)
+    {
+        await _audioController.SetDefaultVolumeAsync(volumePercent);
+        await RefreshAsync();
+    }
+
+    public async Task ToggleDefaultMuteAsync()
+    {
+        await _audioController.SetDefaultMuteAsync(!IsDefaultDeviceMuted);
+        await RefreshAsync();
     }
 
     private void Navigate(string section) => CurrentSection = section;

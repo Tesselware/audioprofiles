@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using Tesselware.AudioProfiles.Application;
 using Tesselware.AudioProfiles.Infrastructure;
@@ -13,10 +12,9 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        var provider = new LocalSnapshotAudioStateProvider(
-            Path.Combine(AppContext.BaseDirectory, "data", "audio-state.json"));
+        var provider = new WindowsCoreAudioStateProvider();
         var themeService = new ThemeService();
-        var viewModel = new MainViewModel(provider, themeService);
+        var viewModel = new MainViewModel(provider, themeService, new WindowsCoreAudioController());
 
         _mainWindow = new MainWindow(viewModel)
         {
